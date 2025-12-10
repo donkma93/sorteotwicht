@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giveaway Tool - for Kick & Twitch</title>
+    <meta name="description" content="A powerful, client-side giveaway tool for Kick.com and Twitch.tv">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app-wrapper">
+        
+        <div id="app-container" data-nosnippet>
+            <div id="login-screen" class="screen">
+                <h1 data-lang-key="appTitle">Giveaway Tool</h1>
+                
+                <div class="language-selector-wrapper" id="login-language-selector">
+                    <label for="language-select-login" data-lang-key="language">Language</label>
+                    <select id="language-select-login">
+                        <option value="en">English</option>
+                        <option value="pt">Português (BR)</option>
+                        <option value="es">Español</option>
+                        <option value="vi">Tiếng Việt</option> 
+                    </select>
+                </div>
+                
+                <p data-lang-key="loginSubtitle">Enter the channel(s) for the giveaway. You can connect to one or both.</p>
+                <div class="login-inputs">
+                    <div class="login-group">
+                        <label for="kick-channel-input" data-lang-key="kickChannel">Kick Channel</label>
+                        <input type="text" id="kick-channel-input" placeholder="E.g., xqc">
+                    </div>
+                    <div class="login-group">
+                        <label for="twitch-channel-input" data-lang-key="twitchChannel">Twitch Channel</label>
+                        <input type="text" id="twitch-channel-input" placeholder="E.g., gaules">
+                    </div>
+                </div>
+                <button id="connect-button" data-lang-key="connect">Connect</button>
+                
+                <p class="credits" data-lang-key="credits">Updated version of the kickaway (github) project by darcherman v2.0</p>
+            </div>
+
+            <div id="main-screen" class="screen" style="display: none;">
+                <header>
+                    <div class="channel-info">
+                        <span data-lang-key="connectedTo">Connected to:</span>
+                        <strong id="connected-kick-channel"></strong>
+                        <strong id="connected-twitch-channel"></strong>
+                    </div>
+                    <div id="header-menu-container" class="header-menu-container">
+                        <button id="header-menu-toggle" class="icon-button" aria-label="Settings Menu">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82-.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        </button>
+                        <div id="header-menu-dropdown" class="header-menu-dropdown">
+                            <div class="language-selector-wrapper">
+                                <label for="language-select-settings" data-lang-key="language">Language</label>
+                                <select id="language-select-settings">
+                                    <option value="en">English</option>
+                                    <option value="pt">Português (BR)</option>
+                                    <option value="es">Español</option>
+                                    <option value="vi">Tiếng Việt</option> 
+                                </select>
+                            </div>
+                            <button id="change-channel-button" class="small-button" data-lang-key="changeChannel">Change Channel</button>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="main-content">
+                    <div class="left-panels">
+                        <div class="settings-panel">
+                            <h2 data-lang-key="settings">Settings</h2>
+                            <label for="keyword-input" data-lang-key="keyword">Keyword (optional):</label>
+                            <input type="text" id="keyword-input" placeholder="">
+                            <div class="checkbox-wrapper">
+                                 <label for="allow-multi-platform-checkbox">
+                                    <input type="checkbox" id="allow-multi-platform-checkbox">
+                                    <span data-lang-key="allowDualEntry">Allow dual entry (Kick + Twitch)</span>
+                                </label>
+                                <button class="tooltip-trigger" data-tooltip-key="allowDualEntryTooltip" aria-label="Help">?</button>
+                            </div>
+                            
+                            <div class="checkbox-wrapper">
+                                 <label for="show-winner-chat-checkbox">
+                                    <input type="checkbox" id="show-winner-chat-checkbox" checked>
+                                    <span data-lang-key="showWinnerChat">Show winner's chat on modal</span>
+                                </label>
+                            </div>
+                            
+                            <div class="checkbox-wrapper">
+                                <label for="enable-modal-send-message-checkbox">
+                                    <input type="checkbox" id="enable-modal-send-message-checkbox">
+                                    <span data-lang-key="enableModalSendMessage">Enable chat send panel on winner modal</span>
+                                </label>
+                            </div>
+                            <label for="winner-timer-duration-input" data-lang-key="timerDuration">Winner Timer Duration (seconds):</label>
+                            <input type="number" id="winner-timer-duration-input" value="30" min="0">
+                            
+                            <label for="animation-select" data-lang-key="animation">Giveaway Animation:</label>
+                            <select id="animation-select">
+                                <option value="char-scramble" data-lang-key="animScramble">Character Scramble</option>
+                                <option value="none" data-lang-key="animNone">No Animation</option>
+                            </select>
+                        </div>
+
+                        <div class="settings-panel">
+                            <div class="collapsible-header" id="toggle-participation-panel">
+                                <h2>
+                                    <span data-lang-key="whoCanParticipate">Who can participate?</span>
+                                </h2>
+                                <button class="icon-button toggle-visibility-button" aria-label="Toggle Participation Settings">
+                                    <svg id="participation-eye-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                    <svg id="participation-eye-icon-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div id="participation-settings-wrapper" class="collapsible-content" style="padding-left: 0; border-left: none;">
+                                <div class="participation-grid">
+                                    <div class="checkbox-wrapper">
+                                        <label for="allow-viewers-checkbox">
+                                           <input type="checkbox" id="allow-viewers-checkbox" checked>
+                                           <span data-lang-key="allowViewers">Viewers</span>
+                                       </label>
+                                   </div>
+                                    <div class="checkbox-wrapper">
+                                         <label for="allow-subs-checkbox">
+                                            <input type="checkbox" id="allow-subs-checkbox" checked>
+                                            <span data-lang-key="allowSubs">Subscribers</span>
+                                        </label>
+                                    </div>
+                                    <div class="checkbox-wrapper">
+                                         <label for="allow-vips-checkbox">
+                                            <input type="checkbox" id="allow-vips-checkbox" checked>
+                                            <span data-lang-key="allowVips">VIPs</span>
+                                        </label>
+                                    </div>
+                                    <div class="checkbox-wrapper">
+                                         <label for="allow-mods-checkbox">
+                                            <input type="checkbox" id="allow-mods-checkbox">
+                                            <span data-lang-key="allowMods">Moderators</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="multiplier-settings-panel">
+                            
+                            <div class="collapsible-header" id="toggle-multipliers-panel">
+                                <h2>
+                                    <span data-lang-key="multipliers">Luck Multipliers</span>
+                                    <button class="tooltip-trigger" data-tooltip-key="multipliersTooltip" aria-label="Help">?</button>
+                                </h2>
+                                <button class="icon-button toggle-visibility-button" aria-label="Toggle Multipliers Settings">
+                                    <svg id="multipliers-eye-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                    <svg id="multipliers-eye-icon-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div id="multipliers-settings-wrapper" class="collapsible-content" style="display: none;">
+                                <div class="multiplier-grid">
+                                    <label data-lang-key="platform">Platform</label><label>Sub</label><label>VIP</label>
+                                    <span>Kick</span>
+                                    <input type="number" id="kick-sub-multiplier" value="2" min="1">
+                                    <input type="number" id="kick-vip-multiplier" value="2" min="1">
+                                    <span>Twitch</span>
+                                    <input type="number" id="twitch-sub-multiplier" value="2" min="1">
+                                    <input type="number" id="twitch-vip-multiplier" value="2" min="1">
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="bot-settings-panel">
+                            <h2 data-lang-key="botSettings">Bot Settings</h2>
+                            
+                            <div class="collapsible-header" id="toggle-twitch-bot-panel">
+                                <label for="enable-twitch-bot-checkbox">
+                                    <input type="checkbox" id="enable-twitch-bot-checkbox">
+                                    <span data-lang-key="enableTwitchBot">Enable Twitch Bot</span>
+                                </label>
+                                <button class="icon-button toggle-visibility-button" aria-label="Toggle Twitch Settings">
+                                    <svg id="twitch-eye-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <svg id="twitch-eye-icon-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                                </button>
+                            </div>
+                            
+                            <div id="twitch-bot-settings-wrapper" class="collapsible-content" style="display: none;">
+                                <label for="twitch-bot-username-input" data-lang-key="botUsername">Twitch Bot Username</label>
+                                <input type="text" id="twitch-bot-username-input" placeholder-lang-key="botUsernamePlaceholder">
+                                
+                                <div class="label-wrapper">
+                                    <label for="twitch-bot-oauth-input" data-lang-key="botToken">Twitch Bot OAuth Token</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="botTokenTooltip" aria-label="Help">?</button>
+                                </div>
+                                <input type="password" id="twitch-bot-oauth-input" placeholder="oauth:xxxxxxxx">
+                                
+                                <div class="announcement-settings-group">
+                                    <div class="checkbox-wrapper">
+                                        <label for="twitch-use-announcement-checkbox">
+                                            <input type="checkbox" id="twitch-use-announcement-checkbox">
+                                            <span data-lang-key="useAnnouncementAuto">Send Auto-Messages as Announcement</span>
+                                        </label>
+                                    </div>
+                                    <label for="twitch-announcement-color-select" data-lang-key="announcementColor">Announcement Color:</label>
+                                    <select id="twitch-announcement-color-select">
+                                        <option value="primary" data-lang-key="colorPrimary">Primary</option>
+                                        <option value="blue" data-lang-key="colorBlue">Blue</option>
+                                        <option value="green" data-lang-key="colorGreen">Green</option>
+                                        <option value="orange" data-lang-key="colorOrange">Orange</option>
+                                        <option value="purple" data-lang-key="colorPurple">Purple</option>
+                                    </select>
+                                </div>
+
+                                <div class="label-wrapper">
+                                    <label for="start-message-input" data-lang-key="startMessage">Start Giveaway Message ({keyword})</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="startMessageTooltip" aria-label="Help">?</button>
+                                </div>
+                                <textarea id="start-message-input" rows="3"></textarea>
+                                
+                                <div class="label-wrapper">
+                                    <label for="announcement-message-input" data-lang-key="announceMessage">Winner Announcement Message ({winner}, {platform}, {chance}%)</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="announceMessageTooltip" aria-label="Help">?</button>
+                                </div>
+                                <textarea id="announcement-message-input" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="kick-bot-separator"></div>
+                            
+                            <div class="collapsible-header" id="toggle-kick-bot-panel">
+                                <label for="enable-kick-bot-checkbox">
+                                    <input type="checkbox" id="enable-kick-bot-checkbox">
+                                    <span data-lang-key="enableKickBot">Enable Kick Bot (via Kicklet)</span>
+                                </label>
+                                <button class="icon-button toggle-visibility-button" aria-label="Toggle Kick Settings">
+                                    <svg id="kick-eye-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <svg id="kick-eye-icon-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                                </button>
+                            </div>
+                            
+                            <div id="kick-bot-settings-wrapper" class="collapsible-content" style="display: none;">
+                                <div class="label-wrapper">
+                                    <label for="kicklet-api-token-input" data-lang-key="kickletApiToken">Kicklet API Token</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="kickletTokenTooltip" aria-label="Help">?</button>
+                                </div>
+                                <input type="password" id="kicklet-api-token-input" placeholder="apitoken_xxxxxx">
+                                
+                                <div class="label-wrapper">
+                                    <label for="kick-start-message-input" data-lang-key="kickStartMessage">Kick Start Message ({keyword})</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="kickStartMessageTooltip" aria-label="Help">?</button>
+                                </div>
+                                <textarea id="kick-start-message-input" rows="3"></textarea>
+                                
+                                <div class="label-wrapper">
+                                    <label for="kick-announcement-message-input" data-lang-key="kickAnnounceMessage">Kick Winner Message ({winner}, {platform}, {chance}%)</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="kickAnnounceMessageTooltip" aria-label="Help">?</button>
+                                </div>
+                                <textarea id="kick-announcement-message-input" rows="3"></textarea>
+                            </div>
+
+                            <div class="kick-bot-separator"></div>
+
+                            <div class="collapsible-header" id="toggle-awards-overlay-panel">
+                                <label for="enable-awards-overlay-checkbox">
+                                    <input type="checkbox" id="enable-awards-overlay-checkbox">
+                                    <span data-lang-key="enableAwardsOverlay">Painel de Premiação</span>
+                                </label>
+                                <button class="icon-button toggle-visibility-button" aria-label="Toggle Awards Overlay Settings">
+                                    <svg id="awards-eye-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <svg id="awards-eye-icon-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                                </button>
+                            </div>
+                            
+                            <div id="awards-overlay-settings-wrapper" class="collapsible-content" style="display: none;">
+                                <label for="awards-dv-input" data-lang-key="awardsDv">DV (Login)</label>
+                                <input type="text" id="awards-dv-input" placeholder="Seu login (DV)">
+                                
+                                <div class="label-wrapper">
+                                    <label for="awards-api-key-input" data-lang-key="awardsApiKey">API Key</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="awardsOverlayTooltip" aria-label="Help">?</button>
+                                </div>
+                                <input type="password" id="awards-api-key-input" placeholder="Sua chave de API">
+
+                                <div class="label-wrapper">
+                                    <label for="award-announce-message-input" data-lang-key="awardAnnounceMessageLabel">Award Announcement Message ({award})</label>
+                                    <button class="tooltip-trigger" data-tooltip-key="awardAnnounceMessageTooltip" aria-label="Help">?</button>
+                                </div>
+                                <textarea id="award-announce-message-input" rows="3"></textarea>
+                            </div>
+
+                            <div class="kick-bot-separator"></div>
+                            
+                            <div class="collapsible-panel">
+                                <div class="collapsible-header" id="toggle-closed-message-panel">
+                                    <h2><span data-lang-key="closedMessages">"Entries Closed" Messages</span></h2>
+                                    <button class="icon-button toggle-visibility-button" aria-label="Toggle Visibility">
+                                        <svg id="eye-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                        <svg id="eye-icon-closed" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                                    </button>
+                                </div>
+                                <div id="closed-message-settings-wrapper" class="collapsible-content" style="display: none;">
+                                    <p data-lang-key="closedMessagesDesc">Messages sent by bots when you stop entries.</p>
+                                    
+                                    <div class="label-wrapper">
+                                        <label for="twitch-closed-message-input" data-lang-key="twitchClosedMessage">Twitch "Closed" Message</label>
+                                        <button class="tooltip-trigger" data-tooltip-key="closedMessageTooltip" aria-label="Help">?</button>
+                                    </div>
+                                    <textarea id="twitch-closed-message-input" rows="3"></textarea>
+                                    
+                                    <div class="label-wrapper">
+                                        <label for="kick-closed-message-input" data-lang-key="kickClosedMessage">Kick "Closed" Message</label>
+                                        <button class="tooltip-trigger" data-tooltip-key="closedMessageTooltip" aria-label="Help">?</button>
+                                    </div>
+                                    <textarea id="kick-closed-message-input" rows="3"></textarea>
+                                </div>
+                            </div>
+                            
+                            <button id="save-settings-button" data-lang-key="saveSettings">Save All Settings</button>
+                        </div>
+                        
+                        <p id="status-message" class="status-waiting" data-lang-key="statusWaiting">Press "Start" to connect to chat(s).</p>
+                        <button id="start-giveaway-button" data-lang-key="startGiveaway">Start Giveaway</button>
+                    </div>
+
+                    <div class="giveaway-panel">
+                        <h2><span data-lang-key="participants">Participants</span> (<span id="participant-count">0</span>)</h2>
+                        <ul id="participant-list"></ul>
+                        <div class="action-buttons">
+                            <button id="draw-button" disabled data-lang-key="drawWinner">Draw Winner</button>
+                            <button id="pause-giveaway-button" data-lang-key="pauseGiveaway" disabled>Stop Entries</button>
+                            <button id="reset-button" data-lang-key="reset">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="right-panels">
+                        
+                        <div class="awards-overlay-panel" id="awards-overlay-panel" style="display: none;">
+                            <h2><span data-lang-key="awardsPanelTitle">Prêmios Atuais</span> (<span id="awards-count">0</span>)</h2>
+                            <ul id="awards-list-container">
+                            </ul>
+                            <p id="awards-status-message" class="status-waiting" data-lang-key="awardsStatusLoading">Carregando prêmios...</p>
+                        </div>
+                        
+                        <div class="winners-panel">
+                            <h2><span data-lang-key="winners">Winners</span> (<span id="winners-count">0</span>)</h2>
+                            <ul id="winners-list"></ul>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div> <div id="multi-winner-modal-container"></div>
+        
+        <div id="modal-template" style="display: none;">
+            <div class="modal-instance">
+                <div class="modal-content">
+                    
+                    <div class="modal-draw-panel">
+                        <p class="winner-title-text" data-lang-key="drawing">Drawing...</p>
+                        <div id="modal-timer-display">00:30</div>
+                        <div class="winner-animation-box"></div>
+                        <div class="winner-chat-box" id="modal-winner-chat"></div>
+                        
+                        <div class="modal-send-message-panel">
+                             <h3 data-lang-key="modalSendMessageTitle">Send Chat Message</h3>
+                             <textarea id="modal-message-input" rows="2" placeholder-lang-key="modalMessagePlaceholder"></textarea>
+                             
+                             <div class="modal-announcement-controls">
+                                <div class="checkbox-wrapper small">
+                                    <label for="modal-is-announcement-checkbox">
+                                        <input type="checkbox" id="modal-is-announcement-checkbox">
+                                        <span data-lang-key="modalAsAnnouncement">As Announcement (Twitch)</span>
+                                    </label>
+                                </div>
+                                <select id="modal-announcement-color-select" class="small-select">
+                                    <option value="primary" data-lang-key="colorPrimary">Primary</option>
+                                    <option value="blue" data-lang-key="colorBlue">Blue</option>
+                                    <option value="green" data-lang-key="colorGreen">Green</option>
+                                    <option value="orange" data-lang-key="colorOrange">Orange</option>
+                                    <option value="purple" data-lang-key="colorPurple">Purple</option>
+                                </select>
+                             </div>
+                             <div class="modal-send-button-wrapper">
+                                 <button id="modal-send-global-button" class="modal-send-button" data-lang-key="modalSendGlobalButton">Send Global Message</button>
+                                 <button id="modal-send-award-button" class="modal-send-button" data-lang-key="modalSendAwardButton">Send Award</button>
+                             </div>
+                        </div>
+                        <div class="modal-button-container">
+                            <button class="modal-confirm-button small-button" data-lang-key="ok">OK</button>
+                            <button class="modal-draw-again-button small-button" data-lang-key="drawAgain">Draw Again</button>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-right-column">
+                        
+                        <div class="awards-overlay-panel" id="modal-awards-panel" style="display: none;">
+                            <h2><span data-lang-key="awardsPanelTitle">Prêmios Atuais</span> (<span id="modal-awards-count">0</span>)</h2>
+                            <ul id="modal-awards-list-container">
+                            </ul>
+                        </div>
+                        
+                        <div class="modal-participant-list-container">
+                            <h2><span data-lang-key="participants">Participants</span> (<span id="modal-participant-count">0</span>)</h2>
+                            <ul id="modal-participant-list">
+                            </ul>
+                        </div>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+    </div> <div id="tooltip-popup-container" class="tooltip-popup" style="opacity: 0; visibility: hidden;"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/tmi.js/dist/tmi.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
